@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>공약수 · 최대공약수 학습 도우미</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans KR",
+          "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 32px 16px 48px;
+      }
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+      }
+      p {
+        margin: 0;
+        opacity: 0.8;
+        line-height: 1.6;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+      }
+      .card {
+        margin-top: 18px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        border-radius: 14px;
+        padding: 16px;
+        background: color-mix(in oklab, Canvas 92%, CanvasText 8%);
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      @media (min-width: 720px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          align-items: end;
+        }
+      }
+      label {
+        display: block;
+        font-weight: 650;
+        margin-bottom: 6px;
+      }
+      .hint {
+        margin-top: 6px;
+        font-size: 13px;
+        opacity: 0.75;
+      }
+      select {
+        width: 100%;
+        font-size: 16px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        background: Canvas;
+        color: CanvasText;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      button {
+        cursor: pointer;
+        border-radius: 12px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        background: color-mix(in oklab, Canvas 80%, CanvasText 20%);
+        color: CanvasText;
+        padding: 10px 12px;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      button.primary {
+        background: color-mix(in oklab, Highlight 25%, Canvas 75%);
+        border-color: color-mix(in oklab, Highlight 45%, CanvasText 55%);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      .out {
+        margin-top: 12px;
+        border-radius: 12px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        padding: 12px;
+        background: Canvas;
+      }
+      .out h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        background: color-mix(in oklab, Canvas 92%, CanvasText 8%);
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .msg {
+        margin-top: 10px;
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      .hidden {
+        display: none;
+      }
+      input[type="text"],
+      input[type="number"] {
+        width: 100%;
+        font-size: 16px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        background: Canvas;
+        color: CanvasText;
+      }
+      .subLabel {
+        margin-top: 6px;
+        font-size: 13px;
+        opacity: 0.75;
+        line-height: 1.4;
+      }
+      .question {
+        margin-top: 14px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .pickGrid {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+      }
+      @media (min-width: 720px) {
+        .pickGrid {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+        }
+      }
+      .pickBtn {
+        cursor: pointer;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        border-radius: 12px;
+        padding: 10px 0;
+        text-align: center;
+        font-weight: 900;
+        background: color-mix(in oklab, Canvas 92%, CanvasText 8%);
+        color: CanvasText;
+      }
+      .pickBtn.selected {
+        background: color-mix(in oklab, Highlight 25%, Canvas 75%);
+        border-color: color-mix(in oklab, Highlight 45%, CanvasText 55%);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        background: color-mix(in oklab, Canvas 92%, CanvasText 8%);
+        font-weight: 800;
+        font-size: 13px;
+      }
+      .navRow {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .feedbackImg {
+        margin-top: 10px;
+        border-radius: 12px;
+        border: 1px dashed color-mix(in oklab, CanvasText 22%, Canvas 78%);
+        background: color-mix(in oklab, Canvas 92%, CanvasText 8%);
+        padding: 10px;
+      }
+      .feedbackImg svg {
+        width: 70%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: color-mix(in oklab, Canvas 35%, CanvasText 65%);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+      .overlay.show {
+        display: flex;
+      }
+      .overlayCard {
+        width: min(720px, 100%);
+        border-radius: 18px;
+        border: 1px solid color-mix(in oklab, CanvasText 18%, Canvas 82%);
+        background: Canvas;
+        color: CanvasText;
+        padding: 16px;
+      }
+      .overlayTitle {
+        margin: 0 0 8px;
+        font-size: 22px;
+        font-weight: 900;
+      }
+      .overlayText {
+        margin: 0 0 12px;
+        opacity: 0.85;
+        line-height: 1.6;
+      }
+      .bigCheer svg {
+        width: 70%;
+        height: auto;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay" id="missionOverlay" role="dialog" aria-modal="true" aria-label="미션 완료">
+      <div class="overlayCard">
+        <div class="row" style="align-items: start">
+          <h2 class="overlayTitle">미션 완료! 10문제 정답</h2>
+          <button id="btnCloseMission" type="button">닫기</button>
+        </div>
+        <p class="overlayText">정말 잘했어요. 계속 도전하면 실력이 더 좋아져요!</p>
+        <div class="bigCheer" id="missionCheerArt"></div>
+        <div class="actions" style="margin-top: 12px">
+          <button class="primary" id="btnKeepGoing" type="button">계속 풀기</button>
+          <button id="btnResetScore" type="button">점수 초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <h1>공약수 · 최대공약수 학습 도우미 (1~30)</h1>
+      <p>두 숫자를 고르고, 아래 숫자 버튼에서 공약수/최대공약수를 골라 보세요.</p>
+
+      <div class="navRow">
+        <div class="badge" id="pageBadge">1페이지: 연습</div>
+        <div class="actions" style="margin-top: 0">
+          <button id="btnNextPage" class="primary" type="button">다음 페이지</button>
+        </div>
+      </div>
+
+      <!-- 1페이지: 연습(선택한 두 수로) -->
+      <section class="card" id="pagePractice" aria-label="연습">
+        <div class="grid">
+          <div>
+            <label for="a">첫 번째 숫자</label>
+            <select id="a" aria-describedby="rangeHint"></select>
+          </div>
+          <div>
+            <label for="b">두 번째 숫자</label>
+            <select id="b"></select>
+          </div>
+        </div>
+        <div class="hint" id="rangeHint">선택 범위: 1 ~ 30</div>
+
+        <div class="actions" role="group" aria-label="기능 버튼">
+          <button class="primary" id="btnModeCommon" type="button">공약수 맞히기</button>
+          <button id="btnModeGcd" type="button">최대공약수 맞히기</button>
+          <button id="btnReset" type="button">초기화</button>
+        </div>
+
+        <div class="question" id="questionText" aria-live="polite"></div>
+
+        <div id="inputCommonContainer">
+          <div class="subLabel" style="margin-top: 12px">모든 공약수를 골라 주세요. (여러 개 선택)</div>
+          <div id="pickerCommon" class="pickGrid" role="group" aria-label="공약수 선택"></div>
+        </div>
+
+        <div id="inputGcdContainer" class="hidden">
+          <div class="subLabel" style="margin-top: 12px">최대공약수는 하나만 골라 주세요. (1개 선택)</div>
+          <div id="pickerGcd" class="pickGrid" role="group" aria-label="최대공약수 선택"></div>
+        </div>
+
+        <div class="actions" style="margin-top: 14px">
+          <button class="primary" id="btnCheck" type="button">결과</button>
+        </div>
+      </section>
+
+      <section class="out" id="practiceOut" aria-label="결과">
+        <div class="row">
+          <h2>결과</h2>
+          <div class="mono" id="pairText" aria-live="polite"></div>
+        </div>
+        <div id="resultArea" class="msg" aria-live="polite">숫자 2개를 고르고 문제 모드를 선택한 뒤 아래 숫자를 골라 보세요.</div>
+        <div id="feedbackArea" class="feedbackImg hidden" aria-label="정답/오답 이미지"></div>
+      </section>
+
+      <!-- 2페이지~: 퀴즈(랜덤 문제 + 점수) -->
+      <section class="card hidden" id="pageQuiz" aria-label="퀴즈">
+        <div class="row">
+          <div>
+            <div class="badge" id="scoreBadge">점수: 0 / 10</div>
+            <div class="hint">2페이지부터는 퀴즈 형태입니다. “두 수의 공약수 찾아라!”</div>
+          </div>
+          <div class="actions" style="margin-top: 0">
+            <button id="btnNewQuestion" type="button">다음 문제</button>
+            <button id="btnBackToPractice" type="button">1페이지로</button>
+          </div>
+        </div>
+
+        <div class="question" id="quizQuestionText" aria-live="polite"></div>
+        <div class="subLabel">공약수(모두)를 골라 주세요. (여러 개 선택)</div>
+        <div id="quizPicker" class="pickGrid" role="group" aria-label="퀴즈 공약수 선택"></div>
+
+        <div class="actions" style="margin-top: 14px">
+          <button class="primary" id="btnQuizCheck" type="button">결과</button>
+        </div>
+        <div id="quizResult" class="msg" aria-live="polite">문제를 만든 뒤 공약수를 고르고 “결과”를 눌러 보세요.</div>
+        <div id="quizFeedbackArea" class="feedbackImg hidden" aria-label="정답/오답 이미지"></div>
+      </section>
+    </main>
+
+    <script>
+      const MIN = 1;
+      const MAX = 30;
+
+      const aSel = document.getElementById("a");
+      const bSel = document.getElementById("b");
+      const pairText = document.getElementById("pairText");
+      const resultArea = document.getElementById("resultArea");
+
+      const btnModeCommon = document.getElementById("btnModeCommon");
+      const btnModeGcd = document.getElementById("btnModeGcd");
+      const btnReset = document.getElementById("btnReset");
+      const btnCheck = document.getElementById("btnCheck");
+
+      const questionText = document.getElementById("questionText");
+      const inputCommonContainer = document.getElementById("inputCommonContainer");
+      const inputGcdContainer = document.getElementById("inputGcdContainer");
+      const pickerCommon = document.getElementById("pickerCommon");
+      const pickerGcd = document.getElementById("pickerGcd");
+      const feedbackArea = document.getElementById("feedbackArea");
+
+      const pageBadge = document.getElementById("pageBadge");
+      const btnNextPage = document.getElementById("btnNextPage");
+      const pagePractice = document.getElementById("pagePractice");
+      const practiceOut = document.getElementById("practiceOut");
+      const pageQuiz = document.getElementById("pageQuiz");
+
+      const scoreBadge = document.getElementById("scoreBadge");
+      const quizQuestionText = document.getElementById("quizQuestionText");
+      const quizPicker = document.getElementById("quizPicker");
+      const btnNewQuestion = document.getElementById("btnNewQuestion");
+      const btnBackToPractice = document.getElementById("btnBackToPractice");
+      const btnQuizCheck = document.getElementById("btnQuizCheck");
+      const quizResult = document.getElementById("quizResult");
+      const quizFeedbackArea = document.getElementById("quizFeedbackArea");
+
+      const missionOverlay = document.getElementById("missionOverlay");
+      const missionCheerArt = document.getElementById("missionCheerArt");
+      const btnCloseMission = document.getElementById("btnCloseMission");
+      const btnKeepGoing = document.getElementById("btnKeepGoing");
+      const btnResetScore = document.getElementById("btnResetScore");
+
+      /** @type {"common"|"gcd"} */
+      let mode = "common";
+
+      const selectedCommon = new Set();
+      /** @type {number|null} */
+      let selectedGcd = null;
+
+      /** @type {1|2} */
+      let page = 1;
+
+      const STORAGE_KEY = "g5-gcd-quiz-score-v1";
+      let score = 0;
+
+      /** @type {{a:number,b:number}|null} */
+      let quizPair = null;
+      const quizSelected = new Set();
+
+      const ART = {
+        fireworks: `
+<svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="정답 폭죽">
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="55%" stop-color="#FF6B6B"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#4D96FF"/>
+      <stop offset="55%" stop-color="#6BCB77"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="320" rx="18" fill="url(#g1)"/>
+  <circle cx="240" cy="140" r="120" fill="url(#g2)"/>
+  <circle cx="630" cy="160" r="130" fill="url(#g1)"/>
+  <g stroke="#111827" stroke-opacity="0.35" stroke-width="5" fill="none">
+    <path d="M240 40v70"/><path d="M240 210v70"/>
+    <path d="M140 140h70"/><path d="M340 140h70"/>
+    <path d="M175 75l50 50"/><path d="M255 155l50 50"/>
+    <path d="M305 85l-55 55"/><path d="M190 200l-55 55"/>
+    <path d="M630 55v70"/><path d="M630 225v70"/>
+    <path d="M525 160h70"/><path d="M735 160h70"/>
+    <path d="M560 90l50 50"/><path d="M650 180l50 50"/>
+    <path d="M705 95l-55 55"/><path d="M585 210l-55 55"/>
+  </g>
+  <text x="50%" y="52%" text-anchor="middle" font-size="44" font-weight="900" fill="#111827">정답!</text>
+  <text x="50%" y="66%" text-anchor="middle" font-size="22" font-weight="800" fill="#111827" opacity="0.85">폭죽 팡팡! 잘했어요</text>
+</svg>`,
+        retry: `
+<svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="다시 풀기">
+  <rect width="900" height="320" rx="18" fill="#FFE8E8"/>
+  <g transform="translate(110,40)">
+    <circle cx="120" cy="120" r="92" fill="#FFF" stroke="#111827" stroke-opacity="0.2" stroke-width="6"/>
+    <path d="M120 55c35 0 64 28 64 64" fill="none" stroke="#FF6B6B" stroke-width="10" stroke-linecap="round"/>
+    <path d="M178 120l-26-10 8 28" fill="#FF6B6B"/>
+    <text x="120" y="160" text-anchor="middle" font-size="28" font-weight="900" fill="#111827">다시!</text>
+  </g>
+  <text x="58%" y="48%" text-anchor="middle" font-size="34" font-weight="900" fill="#111827">틀렸어요</text>
+  <text x="58%" y="62%" text-anchor="middle" font-size="22" font-weight="800" fill="#111827" opacity="0.8">다시 풀어보자!</text>
+</svg>`,
+        cheer: `
+<svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="응원">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E9F5FF"/>
+      <stop offset="100%" stop-color="#E9FFE9"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="420" rx="18" fill="url(#bg)"/>
+  <g transform="translate(90,95)">
+    <path d="M40 190c80-160 160-160 240 0" fill="none" stroke="#4D96FF" stroke-width="16" stroke-linecap="round"/>
+    <path d="M350 190c80-160 160-160 240 0" fill="none" stroke="#6BCB77" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="160" cy="110" r="58" fill="#FFD166"/>
+    <circle cx="470" cy="110" r="58" fill="#FF6B6B"/>
+    <text x="315" y="140" text-anchor="middle" font-size="44" font-weight="900" fill="#111827">최고야!</text>
+    <text x="315" y="185" text-anchor="middle" font-size="24" font-weight="800" fill="#111827" opacity="0.85">10문제 정답 달성</text>
+  </g>
+  <g opacity="0.45">
+    <circle cx="90" cy="70" r="10" fill="#4D96FF"/><circle cx="140" cy="45" r="8" fill="#FF6B6B"/>
+    <circle cx="810" cy="70" r="10" fill="#6BCB77"/><circle cx="760" cy="45" r="8" fill="#FFD166"/>
+    <circle cx="120" cy="350" r="10" fill="#FFD166"/><circle cx="780" cy="350" r="10" fill="#4D96FF"/>
+  </g>
+</svg>`,
+      };
+
+      function safeIntFromStorage() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const n = Number.parseInt(String(raw), 10);
+        return Number.isFinite(n) ? Math.max(0, n) : 0;
+      }
+
+      function saveScore() {
+        localStorage.setItem(STORAGE_KEY, String(score));
+      }
+
+      function updateScoreUI() {
+        scoreBadge.textContent = `점수: ${Math.min(score, 10)} / 10`;
+      }
+
+      function showFeedback(targetEl, type) {
+        targetEl.innerHTML = "";
+        targetEl.classList.remove("hidden");
+        const wrap = document.createElement("div");
+        wrap.innerHTML = type === "ok" ? ART.fireworks : ART.retry;
+        targetEl.appendChild(wrap);
+      }
+
+      function hideFeedback(targetEl) {
+        targetEl.classList.add("hidden");
+        targetEl.innerHTML = "";
+      }
+
+      function showMission() {
+        missionCheerArt.innerHTML = ART.cheer;
+        missionOverlay.classList.add("show");
+      }
+
+      function hideMission() {
+        missionOverlay.classList.remove("show");
+      }
+
+      function setPage(nextPage) {
+        page = nextPage;
+        const isPractice = page === 1;
+        pagePractice.classList.toggle("hidden", !isPractice);
+        practiceOut.classList.toggle("hidden", !isPractice);
+        pageQuiz.classList.toggle("hidden", isPractice);
+        btnNextPage.classList.toggle("hidden", !isPractice);
+        pageBadge.textContent = isPractice ? "1페이지: 연습" : "2페이지: 퀴즈";
+      }
+
+      function clampInt(n, min, max) {
+        const x = Number.parseInt(String(n), 10);
+        if (Number.isNaN(x)) return min;
+        return Math.min(max, Math.max(min, x));
+      }
+
+      function gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+          const t = x % y;
+          x = y;
+          y = t;
+        }
+        return x;
+      }
+
+      function divisors(n) {
+        const list = [];
+        for (let i = 1; i <= n; i++) {
+          if (n % i === 0) list.push(i);
+        }
+        return list;
+      }
+
+      function commonDivisors(a, b) {
+        const g = gcd(a, b);
+        return divisors(g);
+      }
+
+      function renderChips(nums) {
+        const chips = document.createElement("div");
+        chips.className = "chips";
+        for (const n of nums) {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = String(n);
+          chips.appendChild(chip);
+        }
+        return chips;
+      }
+
+      function setMessage(el) {
+        resultArea.innerHTML = "";
+        if (typeof el === "string") {
+          resultArea.textContent = el;
+          resultArea.className = "msg";
+          hideFeedback(feedbackArea);
+          return;
+        }
+        resultArea.className = "";
+        resultArea.appendChild(el);
+        hideFeedback(feedbackArea);
+      }
+
+      function currentPair() {
+        const a = clampInt(aSel.value, MIN, MAX);
+        const b = clampInt(bSel.value, MIN, MAX);
+        return { a, b };
+      }
+
+      function updatePairText() {
+        const { a, b } = currentPair();
+        pairText.textContent = `${a} , ${b}`;
+      }
+
+      function fillSelect(sel, defaultValue) {
+        sel.innerHTML = "";
+        for (let n = MIN; n <= MAX; n++) {
+          const opt = document.createElement("option");
+          opt.value = String(n);
+          opt.textContent = String(n);
+          sel.appendChild(opt);
+        }
+        sel.value = String(clampInt(defaultValue, MIN, MAX));
+      }
+
+      function clearSelections() {
+        selectedCommon.clear();
+        selectedGcd = null;
+
+        for (const btn of pickerCommon.querySelectorAll(".pickBtn.selected")) {
+          btn.classList.remove("selected");
+        }
+        for (const btn of pickerGcd.querySelectorAll(".pickBtn.selected")) {
+          btn.classList.remove("selected");
+        }
+      }
+
+      function updateQuestion() {
+        const { a, b } = currentPair();
+        if (mode === "common") {
+          questionText.textContent = `문제: ${a}와(과) ${b}의 모든 공약수를 골라 보세요.`;
+        } else {
+          questionText.textContent = `문제: ${a}와(과) ${b}의 최대공약수는 무엇일까요?`;
+        }
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+
+        btnModeCommon.classList.toggle("primary", mode === "common");
+        btnModeGcd.classList.toggle("primary", mode === "gcd");
+
+        inputCommonContainer.classList.toggle("hidden", mode !== "common");
+        inputGcdContainer.classList.toggle("hidden", mode !== "gcd");
+
+        clearSelections();
+        updateQuestion();
+
+        setMessage(
+          mode === "common"
+            ? "공약수는 여러 개 고를 수 있어요. ‘확인’을 눌러 보세요."
+            : "최대공약수는 하나만 골라 주세요. ‘확인’을 눌러 보세요."
+        );
+      }
+
+      function buildPickers() {
+        pickerCommon.innerHTML = "";
+        pickerGcd.innerHTML = "";
+
+        for (let n = MIN; n <= MAX; n++) {
+          const commonBtn = document.createElement("button");
+          commonBtn.type = "button";
+          commonBtn.className = "pickBtn";
+          commonBtn.textContent = String(n);
+          commonBtn.dataset.value = String(n);
+
+          commonBtn.addEventListener("click", () => {
+            if (mode !== "common") return;
+            const val = clampInt(commonBtn.dataset.value, MIN, MAX);
+
+            if (selectedCommon.has(val)) {
+              selectedCommon.delete(val);
+              commonBtn.classList.remove("selected");
+            } else {
+              selectedCommon.add(val);
+              commonBtn.classList.add("selected");
+            }
+          });
+
+          pickerCommon.appendChild(commonBtn);
+
+          const gcdBtn = document.createElement("button");
+          gcdBtn.type = "button";
+          gcdBtn.className = "pickBtn";
+          gcdBtn.textContent = String(n);
+          gcdBtn.dataset.value = String(n);
+
+          gcdBtn.addEventListener("click", () => {
+            if (mode !== "gcd") return;
+            const val = clampInt(gcdBtn.dataset.value, MIN, MAX);
+            selectedGcd = val;
+
+            for (const btn of pickerGcd.querySelectorAll(".pickBtn.selected")) {
+              btn.classList.remove("selected");
+            }
+            gcdBtn.classList.add("selected");
+          });
+
+          pickerGcd.appendChild(gcdBtn);
+        }
+      }
+
+      function resetUI() {
+        fillSelect(aSel, 12);
+        fillSelect(bSel, 18);
+        updatePairText();
+        setMode("common");
+        setMessage("숫자 2개를 고르고 문제를 풀어 보세요.");
+      }
+
+      aSel.addEventListener("change", () => {
+        updatePairText();
+        updateQuestion();
+        clearSelections();
+        setMessage("숫자가 바뀌었어요. 다시 고른 뒤 ‘확인’을 눌러 보세요.");
+      });
+      bSel.addEventListener("change", () => {
+        updatePairText();
+        updateQuestion();
+        clearSelections();
+        setMessage("숫자가 바뀌었어요. 다시 고른 뒤 ‘확인’을 눌러 보세요.");
+      });
+
+      btnModeCommon.addEventListener("click", () => setMode("common"));
+      btnModeGcd.addEventListener("click", () => setMode("gcd"));
+      btnReset.addEventListener("click", () => resetUI());
+
+      btnCheck.addEventListener("click", () => {
+        const { a, b } = currentPair();
+
+        if (mode === "common") {
+          const correct = commonDivisors(a, b); // 오름차순
+          const user = Array.from(selectedCommon).sort((x, y) => x - y);
+
+          if (user.length === 0) {
+            setMessage("아직 고른 공약수가 없어요. 숫자를 골라 주세요.");
+            return;
+          }
+
+          const isCorrect =
+            correct.length === user.length && correct.every((v, i) => v === user[i]);
+
+          const wrap = document.createElement("div");
+          const status = document.createElement("div");
+          status.className = "msg";
+
+          if (isCorrect) {
+            status.textContent = `정답입니다! ${a}와(과) ${b}의 모든 공약수는 다음과 같아요.`;
+          } else {
+            status.textContent = `틀렸어요. 정답은 다음 공약수들이에요.`;
+          }
+
+          wrap.appendChild(status);
+          wrap.appendChild(renderChips(correct));
+
+          if (!isCorrect) {
+            const tryText = document.createElement("div");
+            tryText.className = "msg";
+            tryText.style.opacity = "0.7";
+            tryText.textContent = `여러분이 고른 답: ${user.join(", ")}`;
+            wrap.appendChild(tryText);
+          }
+
+          setMessage(wrap);
+          showFeedback(feedbackArea, isCorrect ? "ok" : "no");
+        } else {
+          const correctG = gcd(a, b);
+
+          if (selectedGcd === null) {
+            setMessage("아직 최대공약수를 고르지 않았어요. 숫자 1개를 골라 주세요.");
+            return;
+          }
+
+          const isCorrect = selectedGcd === correctG;
+
+          const wrap = document.createElement("div");
+          const status = document.createElement("div");
+          status.className = "msg";
+          status.textContent = isCorrect
+            ? `정답입니다! 최대공약수는 ${correctG}입니다.`
+            : `틀렸어요. 정답은 ${correctG}입니다.`;
+
+          wrap.appendChild(status);
+          wrap.appendChild(renderChips([correctG]));
+
+          if (!isCorrect) {
+            const tryText = document.createElement("div");
+            tryText.className = "msg";
+            tryText.style.opacity = "0.7";
+            tryText.textContent = `여러분이 고른 답: ${selectedGcd}`;
+            wrap.appendChild(tryText);
+          }
+
+          setMessage(wrap);
+          showFeedback(feedbackArea, isCorrect ? "ok" : "no");
+        }
+      });
+
+      function buildQuizPicker() {
+        quizPicker.innerHTML = "";
+        for (let n = MIN; n <= MAX; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pickBtn";
+          btn.textContent = String(n);
+          btn.dataset.value = String(n);
+          btn.addEventListener("click", () => {
+            const val = clampInt(btn.dataset.value, MIN, MAX);
+            if (quizSelected.has(val)) {
+              quizSelected.delete(val);
+              btn.classList.remove("selected");
+            } else {
+              quizSelected.add(val);
+              btn.classList.add("selected");
+            }
+          });
+          quizPicker.appendChild(btn);
+        }
+      }
+
+      function clearQuizSelection() {
+        quizSelected.clear();
+        for (const btn of quizPicker.querySelectorAll(".pickBtn.selected")) {
+          btn.classList.remove("selected");
+        }
+      }
+
+      function randomPair() {
+        // 퀴즈는 공약수가 1만 나오지 않게(=최대공약수 2 이상) 출제합니다.
+        // 방법: 공통인 약수 g(2~15)를 먼저 고르고, g의 배수 중에서 두 수를 뽑습니다.
+        const g = Math.floor(Math.random() * 14) + 2; // 2..15
+        const multiples = [];
+        for (let n = g; n <= MAX; n += g) multiples.push(n);
+
+        // 혹시라도(이론상 거의 없음) 배수가 2개 미만이면 fallback
+        if (multiples.length < 2) {
+          let a = Math.floor(Math.random() * (MAX - MIN + 1)) + MIN;
+          let b = Math.floor(Math.random() * (MAX - MIN + 1)) + MIN;
+          if (a === b) b = ((b + 7 - MIN) % (MAX - MIN + 1)) + MIN;
+          return { a, b };
+        }
+
+        const i = Math.floor(Math.random() * multiples.length);
+        let j = Math.floor(Math.random() * multiples.length);
+        if (j === i) j = (j + 1) % multiples.length;
+
+        let a = multiples[i];
+        let b = multiples[j];
+
+        // 같은 수가 나왔을 때 한 번 보정
+        if (a === b && multiples.length >= 2) b = multiples[(j + 1) % multiples.length];
+
+        return { a, b };
+      }
+
+      function newQuizQuestion() {
+        quizPair = randomPair();
+        clearQuizSelection();
+        hideFeedback(quizFeedbackArea);
+        quizResult.textContent = "공약수(모두)를 고른 뒤 “결과”를 눌러 보세요.";
+        quizQuestionText.textContent = `퀴즈: ${quizPair.a}와(과) ${quizPair.b}의 공약수를 찾아라!`;
+      }
+
+      btnQuizCheck.addEventListener("click", () => {
+        if (!quizPair) {
+          quizResult.textContent = "먼저 ‘새 문제’를 눌러 문제를 만들어 주세요.";
+          return;
+        }
+
+        const correct = commonDivisors(quizPair.a, quizPair.b);
+        const user = Array.from(quizSelected).sort((x, y) => x - y);
+
+        if (user.length === 0) {
+          quizResult.textContent = "아직 고른 공약수가 없어요. 숫자를 골라 주세요.";
+          return;
+        }
+
+        const isCorrect = correct.length === user.length && correct.every((v, i) => v === user[i]);
+
+        if (isCorrect) {
+          score += 1;
+          saveScore();
+          updateScoreUI();
+          quizResult.textContent = `정답! 정답 공약수: ${correct.join(", ")}`;
+          showFeedback(quizFeedbackArea, "ok");
+          if (score >= 10) showMission();
+        } else {
+          quizResult.textContent = `틀렸어요. 정답 공약수: ${correct.join(", ")} / 내가 고른 답: ${user.join(
+            ", "
+          )}`;
+          showFeedback(quizFeedbackArea, "no");
+        }
+      });
+
+      btnNewQuestion.addEventListener("click", () => {
+        newQuizQuestion();
+      });
+
+      btnBackToPractice.addEventListener("click", () => {
+        setPage(1);
+      });
+
+      btnNextPage.addEventListener("click", () => {
+        setPage(2);
+        newQuizQuestion();
+      });
+
+      btnCloseMission.addEventListener("click", () => hideMission());
+      btnKeepGoing.addEventListener("click", () => {
+        hideMission();
+        newQuizQuestion();
+      });
+      btnResetScore.addEventListener("click", () => {
+        score = 0;
+        saveScore();
+        updateScoreUI();
+        hideMission();
+      });
+
+      // 초기 렌더링
+      fillSelect(aSel, 12);
+      fillSelect(bSel, 18);
+      updatePairText();
+      buildPickers();
+      setMode("common");
+
+      // 퀴즈 초기화
+      score = safeIntFromStorage();
+      updateScoreUI();
+      buildQuizPicker();
+      setPage(1);
+    </script>
+  </body>
+</html>
+
